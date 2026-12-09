@@ -1,12 +1,11 @@
 import random
 import string
-import os
 
 def random_digits(length):
  return ''.join(random.choices(string.digits, k=length))
 
 def random_secret(length):
- # এখানে আমি TEST_ যুক্ত করেছি এবং তারপর র‍্যান্ডম ক্যারেক্টার দিচ্ছি
+ # এখানে TEST_ যুক্ত করেছি এবং তারপর র‍্যান্ডম ক্যারেক্টার দিচ্ছি
  return 'TEST_' + ''.join(random.choices(string.ascii_letters + string.digits + "_-", k=length))
 
 def generate_token():
