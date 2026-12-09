@@ -1,17 +1,24 @@
+cat << 'EOF' > /data/data/com.termux/files/home/TokenRendom/token.py
 import random
 import string
 
+
 def random_digits(length):
-    return ''.join(random.choices(string.digits, k=length))
+    return "".join(random.choices(string.digits, k=length))
+
 
 def random_secret(length):
     # এখানে TEST_ যুক্ত করেছি এবং তারপর র‍্যান্ডম ক্যারেক্টার দিচ্ছি
-    return 'TEST_' + ''.join(random.choices(string.ascii_letters + string.digits + "_-", k=length))
+    return "TEST_" + "".join(
+        random.choices(string.ascii_letters + string.digits + "_-", k=length)
+    )
+
 
 def generate_token():
     bot_id = random_digits(10)
-    secret = random_secret(33) # এখানে 33 ক্যারেক্টার দিচ্ছি
+    secret = random_secret(33)  # এখানে 33 ক্যারেক্টার দিচ্ছি
     return f"{bot_id}:{secret}"
+
 
 def main():
     print("=" * 50)
@@ -40,5 +47,7 @@ def main():
     except ValueError:
         print("Please enter a valid number.")
 
+
 if __name__ == "__main__":
     main()
+EOF
