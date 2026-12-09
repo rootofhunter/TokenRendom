@@ -6,8 +6,8 @@ def random_digits(length):
  return ''.join(random.choices(string.digits, k=length))
 
 def random_secret(length):
- # টোকেনের শুরুতে AA যোগ করা
- return 'AA' + ''.join(random.choices(string.ascii_letters + string.digits + "_-", k=length))
+ # এখানে আমি TEST_ যুক্ত করেছি এবং তারপর র‍্যান্ডম ক্যারেক্টার দিচ্ছি
+ return 'TEST_' + ''.join(random.choices(string.ascii_letters + string.digits + "_-", k=length))
 
 def generate_token():
  bot_id = random_digits(10)
@@ -16,7 +16,7 @@ def generate_token():
 
 def main():
  print("=" * 50)
- print(" RANDOM TOKEN GENERATOR (AA PREFIX)")
+ print(" RANDOM TOKEN GENERATOR (TEST PREFIX)")
  print("=" * 50)
 
  try:
@@ -33,10 +33,10 @@ def main():
  for i, token in enumerate(tokens, 1):
  print(f"{i}. {token}")
 
- with open("tokens_aa.txt", "w") as file:
+ with open("tokens_test.txt", "w") as file:
  file.write("\n".join(tokens))
 
- print(f"\nSaved successfully: tokens_aa.txt")
+ print(f"\nSaved successfully: tokens_test.txt")
 
  except ValueError:
  print("Please enter a valid number.")
