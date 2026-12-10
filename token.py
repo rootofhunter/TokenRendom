@@ -49,14 +49,14 @@ def load_existing_tokens(filepath: str) -> set[str]:
 
 
 def run_auto_generate(seen_tokens: set[str]) -> None:
-    user_input = input(f"\n{YELLOW}কয়টি টোকেন বানাতে চান? সংখ্যা লিখুন: {RESET}").strip()
+    user_input = input(f"\n{YELLOW}Enter number of tokens to generate: {RESET}").strip()
     try:
         count = int(user_input)
         if count <= 0:
-            print(f"{RED}দয়া করে ১ বা তার বেশি সংখ্যা দিন।{RESET}")
+            print(f"{RED}Please enter a number greater than 0.{RESET}")
             return
     except ValueError:
-        print(f"{RED}সঠিক সংখ্যা লিখুন।{RESET}")
+        print(f"{RED}Invalid input. Please enter a valid number.{RESET}")
         return
 
     new_tokens = []
@@ -69,11 +69,11 @@ def run_auto_generate(seen_tokens: set[str]) -> None:
     with open(OUTPUT_FILE, "a", encoding="utf-8") as f:
         f.writelines(f"{t}\n" for t in new_tokens)
 
-    print(f"\n{CYAN}{BOLD}── জেনারেট হওয়া টোকেনসমূহ ({len(new_tokens)}টি) ──{RESET}\n")
+    print(f"\n{CYAN}{BOLD}── Generated Tokens ({len(new_tokens)}) ──{RESET}\n")
     for idx, tok in enumerate(new_tokens, start=1):
         print(f"[{idx}] {tok}")
 
-    print(f"\n{GREEN}সফলভাবে {len(new_tokens)}টি টোকেন সেভ হয়েছে: {os.path.abspath(OUTPUT_FILE)}{RESET}")
+    print(f"\n{GREEN}Successfully saved {len(new_tokens)} tokens to: {os.path.abspath(OUTPUT_FILE)}{RESET}")
 
 
 async def check_live_token(
@@ -101,11 +101,10 @@ async def check_live_token(
         with open(OUTPUT_FILE, "a", encoding="utf-8") as f:
             f.write(token + "\n")
 
-        # শুধু যেগুলো ok: true আসবে সেগুলোই উপরে দেখাবে
         if is_valid:
             stats["valid"] += 1
             info = f" (@{username})" if username else ""
-            print(f"{token}  {GREEN}{BOLD}সাকসেসফুলি{RESET}{GREEN}{info}{RESET}")
+            print(f"{token}  {GREEN}{BOLD}SUCCESSFULLY{RESET}{GREEN}{info}{RESET}")
             with open(VALID_TOKENS_FILE, "a", encoding="utf-8") as vf:
                 vf.write(token + "\n")
 
@@ -115,7 +114,7 @@ async def run_live_generate(seen_tokens: set[str]) -> None:
     output_lock = asyncio.Lock()
     stats = {"checked": 0, "valid": 0}
 
-    print(f"\n{CYAN}{BOLD}▶ লাইভ ক্লোনিং ও API চেক চলছে... (শুধু সফল টোকেন দেখাবে; থামাতে Ctrl + C চাপুন){RESET}\n")
+    print(f"\n{CYAN}{BOLD}▶ Live cloning & API checking started... (Press Ctrl + C to stop){RESET}\n")
 
     connector = aiohttp.TCPConnector(limit=CONCURRENCY)
     async with aiohttp.ClientSession(connector=connector) as session:
@@ -140,10 +139,10 @@ async def run_live_generate(seen_tokens: set[str]) -> None:
 def main() -> None:
     os.system("cls" if os.name == "nt" else "clear")
     print(BANNER)
-    print(f"{BOLD}[1]{RESET} {CYAN}Auto Generate{RESET}  (ইনপুট অনুযায়ী টোকেন বানিয়ে শো করবে)")
-    print(f"{BOLD}[2]{RESET} {GREEN}Live Generate{RESET}  (ভেতরে ক্লোন চলবে, শুধু OK আসলে সাকসেসফুলি দেখাবে)")
+    print(f"{BOLD}[1]{RESET} {CYAN}Auto Generate{RESET}  (Generate & display custom amount of tokens)")
+    print(f"{BOLD}[2]{RESET} {GREEN}Live Generate{RESET}  (Continuous background check, shows only valid hits)")
 
-    choice = input(f"\n{YELLOW}মেথড সিলেক্ট করুন (1 অথবা 2): {RESET}").strip()
+    choice = input(f"\n{YELLOW}Select method (1 or 2): {RESET}").strip()
     seen_tokens = load_existing_tokens(OUTPUT_FILE)
 
     if choice == "1":
@@ -152,16 +151,12 @@ def main() -> None:
         try:
             asyncio.run(run_live_generate(seen_tokens))
         except KeyboardInterrupt:
-            print(f"\n\n{YELLOW}{BOLD}■ লাইভ জেনারেট বন্ধ করা হয়েছে।{RESET}")
-            print(f"{CYAN}মোট চেক হয়েছে: {stats_count_info(OUTPUT_FILE)}{RESET}")
+            print(f"\n\n{YELLOW}{BOLD}■ Live generation stopped.{RESET}")
+            print(f"{CYAN}All tokens saved to: {os.path.abspath(OUTPUT_FILE)}{RESET}")
             if os.path.exists(VALID_TOKENS_FILE):
-                print(f"{GREEN}সফল টোকেন ফাইল: {os.path.abspath(VALID_TOKENS_FILE)}{RESET}")
+                print(f"{GREEN}Valid tokens saved to: {os.path.abspath(VALID_TOKENS_FILE)}{RESET}")
     else:
-        print(f"{RED}সঠিক অপশন (1 বা 2) নির্বাচন করুন।{RESET}")
-
-
-def stats_count_info(filepath: str) -> str:
-    return os.path.abspath(filepath)
+        print(f"{RED}Invalid choice. Please select 1 or 2.{RESET}")
 
 
 if __name__ == "__main__":
